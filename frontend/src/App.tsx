@@ -583,7 +583,7 @@ export default function App() {
           <div className="flex items-center gap-3">
             <img
               className="brand-mark"
-              src="/assets/voqea-logo-square.jpg"
+              src="/voqea-logo-square.jpg"
               alt="VOQEA"
             />
             <div className="min-w-0">
