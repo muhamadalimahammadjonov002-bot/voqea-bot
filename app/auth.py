@@ -107,6 +107,10 @@ async def require_telegram_auth(
     if (
         request.url.path in {"/healthz", "/telegram/webhook", "/"}
         or request.url.path.startswith("/assets/")
+        or request.url.path in {
+            "/voqea-logo-square.jpg",
+            "/voqea-logo.jpg",
+        }
         or request.method == "OPTIONS"
     ):
         return await call_next(request)
