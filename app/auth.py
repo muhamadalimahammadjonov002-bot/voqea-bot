@@ -114,6 +114,25 @@ async def require_telegram_auth(
         or request.method == "OPTIONS"
     ):
         return await call_next(request)
+    if (
+        request.method == "GET"
+        and request.url.path in {"/api/v1/stories", "/api/v1/contests/active"}
+    ):
+        authorization = request.headers.get("authorization", "")
+        parts = authorization.split(maxsplit=1)
+        if len(parts) == 2 and parts[0].lower() == "tma":
+            settings: Settings | None = request.app.state.settings
+            if settings is None:
+                settings = load_settings()
+            try:
+                request.state.telegram_user = verify_init_data(
+                    parts[1],
+                    settings.bot_token.get_secret_value(),
+                    max_age_seconds=settings.telegram_init_data_max_age_seconds,
+                )
+            except InvalidInitData:
+                pass
+        return await call_next(request)
 
     authorization = request.headers.get("authorization", "")
     parts = authorization.split(maxsplit=1)

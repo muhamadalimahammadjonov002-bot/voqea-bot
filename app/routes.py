@@ -10,6 +10,7 @@ from sqlalchemy import (
     delete,
     extract,
     func,
+    false,
     or_,
     select,
     true,
@@ -116,6 +117,15 @@ async def get_current_user(request: Request, session: DbSession) -> User:
 
 
 CurrentUser = Annotated[User, Depends(get_current_user)]
+
+
+async def get_optional_user(request: Request, session: DbSession) -> User | None:
+    if not hasattr(request.state, "telegram_user"):
+        return None
+    return await get_current_user(request, session)
+
+
+OptionalCurrentUser = Annotated[User | None, Depends(get_optional_user)]
 
 
 async def require_admin(request: Request, user: CurrentUser) -> User:
@@ -342,7 +352,7 @@ async def _queue_story_review_cards(
 @router.get("/stories", response_model=StoryPage)
 async def list_stories(
     session: DbSession,
-    user: CurrentUser,
+    user: OptionalCurrentUser,
     sort: Literal["new", "popular", "following"] = "new",
     category: StoryCategory | None = None,
     language: StoryLanguage | None = None,
@@ -393,9 +403,11 @@ async def list_stories(
                 Story.text.ilike(search_pattern, escape="\\"),
             )
         )
-    if sort == "following":
+    if sort == "following" and user is not None:
         followed_user_ids = select(Follow.followed_id).where(Follow.follower_id == user.id)
         statement = statement.where(Story.author_id.in_(followed_user_ids))
+    elif sort == "following":
+        statement = statement.where(false())
 
     if cursor:
         assert decoded_cursor is not None
@@ -998,7 +1010,7 @@ async def delete_user_data(session: DbSession, user: CurrentUser) -> Response:
 
 
 @router.get("/contests/active", response_model=ContestRead | None)
-async def active_contest(session: DbSession, user: CurrentUser) -> ContestRead | None:
+async def active_contest(session: DbSession) -> ContestRead | None:
     contest = await session.scalar(
         select(Contest)
         .where(Contest.status == "active", Contest.is_active.is_(True))
