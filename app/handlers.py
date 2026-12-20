@@ -9,7 +9,13 @@ from aiogram.enums import ChatMemberStatus
 from aiogram.exceptions import TelegramAPIError
 from sqlalchemy.exc import SQLAlchemyError
 from aiogram.fsm.context import FSMContext
-from aiogram.types import Message, CallbackQuery
+from aiogram.types import (
+    CallbackQuery,
+    InlineKeyboardButton,
+    InlineKeyboardMarkup,
+    Message,
+    WebAppInfo,
+)
 from app.i18n import tr
 from app.keyboards import (
     admin_keyboard,
@@ -575,7 +581,23 @@ async def contest_end(message: Message, db, bot):
 async def menu_text(message: Message, state: FSMContext, db, bot):
     lang = await db.get_language(message.from_user.id)
     text = message.text
-    if text == tr(lang, "send_story"):
+    if text in {"VOQEA", "VOQEA Mini App"}:
+        web_app_url = db.settings.telegram_webhook_url
+        if web_app_url:
+            await message.answer(
+                "VOQEA Mini Appni ochish:",
+                reply_markup=InlineKeyboardMarkup(
+                    inline_keyboard=[[
+                        InlineKeyboardButton(
+                            text="VOQEA Mini Appni ochish",
+                            web_app=WebAppInfo(url=web_app_url.rstrip("/")),
+                        )
+                    ]]
+                ),
+            )
+        else:
+            await message.answer("Mini App URL production serverda sozlanmagan.")
+    elif text == tr(lang, "send_story"):
         await state.set_state(SubmitStory.choosing_category)
         await message.answer(tr(lang, "choose_category"), reply_markup=category_keyboard(lang))
     elif text == tr(lang, "contest"):
