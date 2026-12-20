@@ -230,6 +230,16 @@ def create_app(
             )
         return FileResponse(frontend_index)
 
+    @app.get("/voqea-logo-square.jpg", include_in_schema=False)
+    async def voqea_square_logo() -> FileResponse:
+        logo = static_dir / "voqea-logo-square.jpg"
+        if not logo.is_file():
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Logo is not available",
+            )
+        return FileResponse(logo, media_type="image/jpeg")
+
     return app
 
 
