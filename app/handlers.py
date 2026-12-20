@@ -119,7 +119,12 @@ def channel_pages(
         raise ValueError("Story content exceeds Telegram message limits after escaping")
     return pages
 
-async def publish_claimed_story(story_id: int, db, bot):
+async def publish_claimed_story(
+    story_id: int,
+    db,
+    bot,
+    destination: str = "both",
+):
     story = await db.get_story(story_id)
     if not story:
         raise RuntimeError(f"Story #{story_id} not found")
@@ -177,7 +182,11 @@ async def publish_claimed_story(story_id: int, db, bot):
         raise
 
     try:
-        await db.set_story_status(story_id, "approved", sent.message_id)
+        await db.set_story_status(
+            story_id,
+            "approved" if destination == "both" else "channel_only",
+            sent.message_id,
+        )
     except Exception:
         try:
             await bot.delete_message(db.settings.channel_id, sent.message_id)
@@ -955,7 +964,7 @@ async def moderate(call: CallbackQuery, db):
         await call.answer("Adminlar uchun.", show_alert=True)
         return
     parts = call.data.split(":")
-    if len(parts) != 3 or parts[1] not in {"approve", "reject"}:
+    if len(parts) != 3 or parts[1] not in {"mini", "channel", "both", "reject"}:
         await call.answer("Noto‘g‘ri amal.", show_alert=True)
         return
     _, action, raw_id = parts
@@ -964,8 +973,15 @@ async def moderate(call: CallbackQuery, db):
     except ValueError:
         await call.answer("Noto‘g‘ri ariza.", show_alert=True)
         return
-    if action == "approve":
-        claimed = await db.queue_story_publication(story_id, call.from_user.id)
+    if action in {"mini", "channel", "both"}:
+        if action == "mini":
+            claimed = await db.claim_story(story_id)
+        else:
+            claimed = await db.queue_story_publication(
+                story_id,
+                call.from_user.id,
+                destination=action,
+            )
     else:
         claimed = await db.claim_story(story_id)
     if not claimed:
@@ -976,11 +992,19 @@ async def moderate(call: CallbackQuery, db):
         await db.set_story_status(story_id, "pending")
         await call.answer("Bu ariza allaqachon ko‘rib chiqilgan.", show_alert=True)
         return
-    if action == "approve":
+    if action == "mini":
+        await db.set_story_status(story_id, "approved")
+        await db.record_moderation(story_id, call.from_user.id, "approve_mini")
+        await call.message.edit_reply_markup(reply_markup=None)
+        await call.message.answer(f"📱 #{story_id} faqat Mini Appga joylandi.")
+        await call.answer("Mini Appga joylandi")
+    elif action in {"channel", "both"}:
         try:
             await call.message.edit_reply_markup(reply_markup=None)
             await call.message.answer(
-                f"⏳ #{story_id} nashr navbatiga qo‘shildi."
+                f"⏳ #{story_id} "
+                + ("kanalga" if action == "channel" else "kanal va Mini Appga")
+                + " nashr navbatiga qo‘shildi."
             )
         except Exception:
             logger.exception("Could not update moderation UI for story #%s", story_id)

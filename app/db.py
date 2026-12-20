@@ -219,10 +219,19 @@ class Database:
             await s.commit()
             return result.rowcount == 1
 
-    async def queue_story_publication(self, story_id: int, admin_id: int) -> bool:
+    async def queue_story_publication(
+        self,
+        story_id: int,
+        admin_id: int,
+        destination: str = "both",
+    ) -> bool:
         idempotency_key = f"publish-story-{story_id}"
         payload = json.dumps(
-            {"story_id": story_id, "admin_id": admin_id},
+            {
+                "story_id": story_id,
+                "admin_id": admin_id,
+                "destination": destination,
+            },
             separators=(",", ":"),
         )
         now = datetime.now(UTC)

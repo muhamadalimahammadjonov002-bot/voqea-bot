@@ -169,7 +169,7 @@ async def test_worker_sends_review_cards_with_moderation_buttons(
     assert bot.sent[0][0] == 123
     assert bot.sent[0][2] is None
     assert "<unsafe>" in bot.sent[0][1]
-    assert bot.markups[0].inline_keyboard[0][0].callback_data == "mod:approve:7"
+    assert bot.markups[0].inline_keyboard[0][0].callback_data == "mod:mini:7"
 
 
 @pytest.mark.asyncio

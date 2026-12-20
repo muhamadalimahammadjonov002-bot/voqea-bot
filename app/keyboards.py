@@ -44,10 +44,32 @@ def category_keyboard(lang: str):
     ])
 
 def moderation_keyboard(story_id: int):
-    return InlineKeyboardMarkup(inline_keyboard=[[
-        InlineKeyboardButton(text="✅ Tasdiqlash", callback_data=f"mod:approve:{story_id}"),
-        InlineKeyboardButton(text="❌ Rad etish", callback_data=f"mod:reject:{story_id}"),
-    ]])
+    return InlineKeyboardMarkup(
+        inline_keyboard=[
+            [
+                InlineKeyboardButton(
+                    text="📱 Mini App",
+                    callback_data=f"mod:mini:{story_id}",
+                ),
+                InlineKeyboardButton(
+                    text="📢 Kanal",
+                    callback_data=f"mod:channel:{story_id}",
+                ),
+            ],
+            [
+                InlineKeyboardButton(
+                    text="📱+📢 Ikkalasi",
+                    callback_data=f"mod:both:{story_id}",
+                ),
+            ],
+            [
+                InlineKeyboardButton(
+                    text="❌ Rad etish",
+                    callback_data=f"mod:reject:{story_id}",
+                )
+            ],
+        ]
+    )
 
 def vote_keyboard(story_id: int, score: int = 0, share_url: str | None = None):
     buttons = [

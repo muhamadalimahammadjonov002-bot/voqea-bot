@@ -189,12 +189,19 @@ class NotificationWorker:
                 raise RuntimeError("Story publication requires a database runtime")
             data = json.loads(delivery.payload)
             story_id = int(data["story_id"])
+            destination = str(data.get("destination", "both"))
             publisher = importlib.import_module("app.handlers").publish_claimed_story
-            await publisher(story_id, self.database, self.bot)
+            await publisher(story_id, self.database, self.bot, destination)
             await self.database.queue_notification(
                 delivery.telegram_id,
                 "story_approved",
-                f"✅ Hikoyangiz #{story_id} tasdiqlandi va kanalga joylandi.",
+                (
+                    f"✅ Hikoyangiz #{story_id} kanalga joylandi."
+                    if destination == "channel"
+                    else f"✅ Hikoyangiz #{story_id} kanal va Mini Appga joylandi."
+                    if destination == "both"
+                    else f"✅ Hikoyangiz #{story_id} Mini Appga joylandi."
+                ),
                 idempotency_key=f"story-approved-{story_id}",
             )
             return
