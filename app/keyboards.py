@@ -1,4 +1,10 @@
-from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton, ReplyKeyboardMarkup, KeyboardButton
+from aiogram.types import (
+    InlineKeyboardButton,
+    InlineKeyboardMarkup,
+    KeyboardButton,
+    ReplyKeyboardMarkup,
+    WebAppInfo,
+)
 from app.i18n import tr
 
 def language_keyboard():
@@ -8,9 +14,18 @@ def language_keyboard():
         InlineKeyboardButton(text="🇬🇧 English", callback_data="lang:en"),
     ]])
 
-def main_menu(lang: str):
+def main_menu(lang: str, web_app_url: str | None = None):
+    mini_app_row = []
+    if web_app_url:
+        mini_app_row = [
+            KeyboardButton(
+                text="VOQEA Mini App",
+                web_app=WebAppInfo(url=web_app_url.rstrip("/")),
+            )
+        ]
     return ReplyKeyboardMarkup(
         keyboard=[
+            *([mini_app_row] if mini_app_row else []),
             [KeyboardButton(text=tr(lang, "send_story")), KeyboardButton(text=tr(lang, "contest"))],
             [KeyboardButton(text=tr(lang, "rating")), KeyboardButton(text=tr(lang, "my_stories"))],
             [KeyboardButton(text=tr(lang, "rules")), KeyboardButton(text=tr(lang, "profile"))],

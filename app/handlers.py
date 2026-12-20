@@ -315,7 +315,10 @@ async def set_lang(call: CallbackQuery, db):
         await call.answer()
         return
     await db.set_language(call.from_user.id, lang)
-    await call.message.answer(tr(lang, "welcome"), reply_markup=main_menu(lang))
+    await call.message.answer(
+        tr(lang, "welcome"),
+        reply_markup=main_menu(lang, db.settings.telegram_webhook_url),
+    )
     await call.answer()
 
 @router.message(Command("profile"))
@@ -370,7 +373,10 @@ async def change_language(message: Message):
 async def cancel(message: Message, state: FSMContext, db):
     await state.clear()
     lang = await db.get_language(message.from_user.id)
-    await message.answer(tr(lang, "cancelled"), reply_markup=main_menu(lang))
+    await message.answer(
+        tr(lang, "cancelled"),
+        reply_markup=main_menu(lang, db.settings.telegram_webhook_url),
+    )
 
 @router.message(Command("admin"))
 async def admin(message: Message, db):
@@ -882,7 +888,10 @@ async def receive_story(message: Message, state: FSMContext, db, bot):
     await _qualify_referral_after_action(db, bot, message.from_user.id)
     await state.clear()
     lang = await db.get_language(message.from_user.id)
-    await message.answer(tr(lang, "received").format(id=story_id), reply_markup=main_menu(lang))
+    await message.answer(
+        tr(lang, "received").format(id=story_id),
+        reply_markup=main_menu(lang, db.settings.telegram_webhook_url),
+    )
     await queue_notification(
         db,
         message.from_user.id,
