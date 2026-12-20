@@ -81,6 +81,9 @@ class Story(Base):
         String(20), default="pending", server_default="pending", index=True
     )
     channel_message_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    publication_destination: Mapped[str] = mapped_column(
+        String(20), default="app", server_default="app"
+    )
     contest_id: Mapped[int | None] = mapped_column(
         ForeignKey("contests.id"), nullable=True, index=True
     )

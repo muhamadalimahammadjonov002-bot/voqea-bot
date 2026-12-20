@@ -303,13 +303,22 @@ class Database:
             await s.commit()
             return result.rowcount or 0
 
-    async def set_story_status(self, story_id: int, status: str, channel_message_id: int | None = None, reason: str | None = None):
+    async def set_story_status(
+        self,
+        story_id: int,
+        status: str,
+        channel_message_id: int | None = None,
+        reason: str | None = None,
+        publication_destination: str | None = None,
+    ):
         async with self.sessions() as s:
             story = await s.get(Story, story_id)
             if story:
                 story.status = status
                 story.channel_message_id = channel_message_id
                 story.rejected_reason = reason
+                if publication_destination is not None:
+                    story.publication_destination = publication_destination
                 await s.commit()
 
     async def record_moderation(self, story_id: int, admin_id: int, action: str, reason: str | None = None):

@@ -184,8 +184,9 @@ async def publish_claimed_story(
     try:
         await db.set_story_status(
             story_id,
-            "approved" if destination == "both" else "channel_only",
+            "approved",
             sent.message_id,
+            publication_destination=destination,
         )
     except Exception:
         try:

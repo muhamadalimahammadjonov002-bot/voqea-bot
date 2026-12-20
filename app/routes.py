@@ -387,6 +387,12 @@ async def list_stories(
         .outerjoin(User, Story.author_id == User.id)
         .outerjoin(reaction_counts, reaction_counts.c.story_id == Story.id)
         .where(Story.status == "approved")
+        .where(
+            or_(
+                Story.publication_destination.is_(None),
+                Story.publication_destination != "channel",
+            )
+        )
     )
     if score is not None:
         statement = statement.add_columns(score.label("popularity_score"))
