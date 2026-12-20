@@ -877,6 +877,7 @@ async def choose_category(call: CallbackQuery, state: FSMContext, db):
     await state.update_data(category=category)
     await state.set_state(SubmitStory.waiting_content)
     lang = await db.get_language(call.from_user.id)
+    await call.message.answer(tr(lang, "rules_text"))
     await call.message.answer(tr(lang, "send_content"))
     await call.answer()
 
