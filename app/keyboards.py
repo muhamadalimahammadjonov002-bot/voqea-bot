@@ -19,7 +19,7 @@ def main_menu(lang: str, web_app_url: str | None = None):
     if web_app_url:
         mini_app_row = [
             KeyboardButton(
-                text="VOQEA Mini App",
+                text="VOQEA",
                 web_app=WebAppInfo(url=web_app_url.rstrip("/")),
             )
         ]
