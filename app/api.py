@@ -228,7 +228,9 @@ def create_app(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail="Frontend build is not available",
             )
-        return FileResponse(frontend_index)
+        response = FileResponse(frontend_index)
+        response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate"
+        return response
 
     @app.get("/voqea-logo-square.jpg", include_in_schema=False)
     async def voqea_square_logo() -> FileResponse:
