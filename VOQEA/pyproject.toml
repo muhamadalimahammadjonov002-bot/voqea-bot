@@ -1,0 +1,57 @@
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+include = [
+  "app/api.py",
+  "app/auth.py",
+  "app/bot_runtime.py",
+  "app/config.py",
+  "app/engine.py",
+  "app/logging_config.py",
+  "app/models.py",
+  "app/moderation.py",
+  "app/outbox.py",
+  "app/pagination.py",
+  "app/rate_limit.py",
+  "app/referrals.py",
+  "app/routes.py",
+  "app/schemas.py",
+  "app/votes.py",
+  "migrations/**/*.py",
+  "tests/**/*.py",
+]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = [
+  "app/api.py",
+  "app/auth.py",
+  "app/bot_runtime.py",
+  "app/config.py",
+  "app/engine.py",
+  "app/logging_config.py",
+  "app/models.py",
+  "app/moderation.py",
+  "app/outbox.py",
+  "app/pagination.py",
+  "app/rate_limit.py",
+  "app/referrals.py",
+  "app/routes.py",
+  "app/schemas.py",
+  "app/votes.py",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+addopts = "--cov=app.api --cov=app.auth --cov=app.config --cov=app.models --cov-report=term-missing --cov-fail-under=85"
+
+[tool.coverage.run]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
